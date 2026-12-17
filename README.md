@@ -16,7 +16,7 @@ A minimal Playwright + TypeScript project that compares a baseline GitHub Action
 
 ## Workflows
 
-Both workflows live in `.github/workflows/` and run on manual `workflow_dispatch`:
+Both workflows live in `.github/workflows/` and run on every push to `main` and on manual `workflow_dispatch`:
 
 - `slow-ci.yml` — **1 - Slow Baseline Pipeline**: installs Node 20 without caching, runs `npm ci`, installs all Playwright browsers with system dependencies on every run, and runs the full suite in a single job.
 - `fast-ci.yml` — **2 - Fast Optimized Pipeline**: caches npm dependencies, caches the Playwright browser download keyed on `package-lock.json`, installs only missing pieces, and splits the suite across 4 shards.
