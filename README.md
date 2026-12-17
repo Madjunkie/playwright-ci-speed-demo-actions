@@ -55,4 +55,20 @@ npx playwright test --list --shard=4/4
 
 ## Measured results
 
-_To be filled in after the GitHub Actions runs complete._
+Manual `workflow_dispatch` runs on GitHub-hosted `ubuntu-latest` runners (2026-12-17):
+
+| Run | Workflow | Total run | Longest job | Setup bottleneck | Test execution |
+| --- | --- | --- | --- | --- | --- |
+| #1 | Slow baseline ([run](https://github.com/Madjunkie/playwright-ci-speed-demo-actions/actions/runs/50072502174)) | 67s | 59s | 45s `playwright install --with-deps` | 2s |
+| #2 | Slow baseline ([run](https://github.com/Madjunkie/playwright-ci-speed-demo-actions/actions/runs/50073280135)) | 78s | 66s | 53s `playwright install --with-deps` | 4s |
+| #1 | Fast optimized, cold cache ([run](https://github.com/Madjunkie/playwright-ci-speed-demo-actions/actions/runs/50072913316)) | 88s | 84s (shard 1) | 41-67s `playwright install --with-deps` per shard | 2-3s |
+| #2 | Fast optimized, warm cache ([run](https://github.com/Madjunkie/playwright-ci-speed-demo-actions/actions/runs/50080217875)) | 65s | 60s (shard 2) | 5-9s cache restore + 28s `install-deps` per shard | 2-4s |
+
+Why the fast pipeline was not faster:
+
+- The 8 tests take only 2-4 seconds, so 4-way sharding saves ~1-2 seconds while every shard repeats checkout, Node setup, npm install, cache restore, `install-deps`, and artifact upload.
+- On the first fast run the cache was cold: all 4 shards checked the cache before any had saved it, so every shard downloaded all Playwright browsers (`--with-deps` with no browser filter). Network contention pushed shard 1's browser install to 67s, making the run 88s.
+- On the warm run, cache restore (5-9s) plus `npx playwright install-deps` (28s) on each fresh runner still dominated, so fast (65s) only tied slow (67-78s).
+- npm caching saves ~0s here because `npm ci` already finishes in under a second.
+
+For this small suite, 4-way sharding adds overhead without meaningful test-time savings. A faster setup would install Chromium only (`npx playwright install --with-deps chromium` / `install-deps chromium`), avoid repeating `install-deps` on cache hits if the runner already has the libraries, and shard only once the test suite is large enough that test execution dominates setup.
