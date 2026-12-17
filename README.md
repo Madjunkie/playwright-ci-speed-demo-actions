@@ -11,7 +11,7 @@ A minimal Playwright + TypeScript project that compares a baseline GitHub Action
 | Playwright browser cache | none | `actions/cache@v4` for `~/.cache/ms-playwright` |
 | Browser install (cache miss) | `npx playwright install --with-deps` (all browsers + deps) | `npx playwright install --with-deps` (all browsers + deps) |
 | Browser install (cache hit) | n/a | `npx playwright install-deps` (system deps only) |
-| Test execution | `npx playwright test` (all 8 tests in one job) | `npx playwright test --shard=i/4` (2 tests per shard) |
+| Test execution | `npx playwright test` (all 24 browser/test combinations in one job) | `npx playwright test --shard=i/4` (24 combinations split across 4 shards, 6 per shard) |
 | fail-fast | n/a | `false` (all shards report even if one fails) |
 
 ## Workflows
@@ -25,7 +25,7 @@ Playwright uses the `list` reporter plus an HTML reporter (`html`, `open: 'never
 
 ## Tests
 
-`tests/demo-ui.spec.ts` contains 8 fast UI tests against an inline HTML page loaded with `page.setContent()` (no external site or network). Small JS handlers for the counter, login form, checkbox, and todo list are attached in `beforeEach` via `page.evaluate()`.
+`tests/demo-ui.spec.ts` contains 8 fast UI tests against an inline HTML page loaded with `page.setContent()` (no external site or network). Small JS handlers for the counter, login form, checkbox, and todo list are attached in `beforeEach` via `page.evaluate()`. The Playwright config defines `chromium`, `firefox`, and `webkit` projects, so every test runs in all three browsers (24 browser/test combinations total).
 
 1. heading is visible
 2. product list has 3 items
@@ -44,7 +44,7 @@ npx playwright install chromium
 npm test
 ```
 
-Check shard distribution (2 tests per shard):
+Check shard distribution (6 browser/test combinations per shard):
 
 ```bash
 npx playwright test --list --shard=1/4
