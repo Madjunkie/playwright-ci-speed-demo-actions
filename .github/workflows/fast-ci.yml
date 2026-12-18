@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Splits the 84 test/browser combinations into 4 parallel GitHub Actions workers
+        # Splits the 24 test/browser combinations into 4 parallel GitHub Actions workers
         shardIndex: [1, 2, 3, 4]
         shardTotal: [4]
     steps:
