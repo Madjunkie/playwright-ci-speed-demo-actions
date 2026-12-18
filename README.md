@@ -23,18 +23,7 @@ Both workflows live in `.github/workflows/` and run on every push to `main` and 
 
 Playwright uses the `list` reporter plus an HTML reporter (`html`, `open: 'never'`), with `trace: 'off'`. Each workflow uploads `playwright-report/` and `test-results/` as artifacts via `actions/upload-artifact@v4` (`if: always()`, 7-day retention); the fast pipeline names artifacts per shard (`playwright-report-shard-1` … `playwright-report-shard-4`) so they don't collide.
 
-## Tests
 
-`tests/demo-ui.spec.ts` contains 8 fast UI tests against an inline HTML page loaded with `page.setContent()` (no external site or network). Small JS handlers for the counter, login form, checkbox, and todo list are attached in `beforeEach` via `page.evaluate()`. The Playwright config defines `edge` (channel `msedge`), `firefox`, and `chrome` (channel `chrome`) projects with `fullyParallel: true`, so every test runs in all three browsers (8 tests × 3 browsers = 24 browser/test combinations total).
-
-1. heading is visible
-2. product list has 3 items
-3. click counter increments
-4. fills the login form
-5. form submit shows message
-6. toggles the checkbox
-7. selects a colour option
-8. adds a todo item
 
 ## Run locally
 
