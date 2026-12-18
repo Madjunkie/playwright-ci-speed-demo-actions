@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Splits the 24 test/browser combinations into 4 parallel GitHub Actions workers
+        # Splits the 84 test/browser combinations into 4 parallel GitHub Actions workers
         shardIndex: [1, 2, 3, 4]
         shardTotal: [4]
     steps:
@@ -39,9 +39,9 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps
 
-      - name: Install WebKit System Dependencies (If Cached)
+      - name: Install System Dependencies (If Cached)
         if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps webkit
+        run: npx playwright install-deps
 
       - name: Run Parallel Shard (${{ matrix.shardIndex }}/${{ matrix.shardTotal }})
         run: npx playwright test --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
