@@ -72,3 +72,7 @@ Observations:
 - The slow run's 169s browser download was much slower than the 45-53s seen earlier (runner network variance). With a ~50s download slow would land around 75-90s, so fast's margin depends on download speed and on the 31-53s each shard still spends in `npx playwright install-deps`.
 - The first fast run was cold-cache: all 4 shards missed the cache before any had saved it and each downloaded all browsers (41-67s), making it 88s versus slow's 67-78s.
 - npm caching saves ~0s because `npm ci` takes under a second.
+
+## Author
+
+Madhukaran Reddy Turpu — [github.com/Madjunkie](https://github.com/Madjunkie)
